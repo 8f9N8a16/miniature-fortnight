@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测你的灵魂动物（恐怖版） · 霧雨魔法店</title>
+<style>
+ :root {
+ --bg: #1a1520; --card: #241e2a; --gold: #f0c060; --purple: #b89fff; --accent: #e87d3e;
+ --text: #e0d8ec; --muted: #8a7e9a; --border: #3a3045; --green: #6a9b4a;
+ }
+ * { margin:0; padding:0; box-sizing:border-box; }
+ body {
+ font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+ background: var(--bg);
+ background-image: radial-gradient(ellipse at 30% 10%, rgba(232,125,62,.06) 0%, transparent 50%),
+ radial-gradient(ellipse at 70% 90%, rgba(106,155,74,.04) 0%, transparent 50%);
+ color: var(--text); min-height: 100vh;
+ display: flex; align-items: center; justify-content: center;
+ padding: 16px; padding-top: 64px; position: relative;
+ }
+
+ .shop-bar {
+ position: fixed; top:0; left:0; right:0; z-index: 100;
+ background: var(--bg); border-bottom: 1px solid var(--border);
+ padding: 0 16px; height: 48px;
+ display: flex; align-items: center; justify-content: space-between;
+ box-shadow: 0 2px 16px rgba(0,0,0,.4);
+ }
+ .shop-bar .brand {
+ font-size: 14px; font-weight: 800; letter-spacing: 2px;
+ background: linear-gradient(135deg, var(--gold), #ffe8b0, var(--gold));
+ -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+ text-decoration: none;
+ }
+ .shop-bar .nav-links { display: flex; gap: 16px; align-items: center; }
+ .shop-bar .nav-links a { font-size: 11px; color: var(--muted); text-decoration: none; transition: color .2s; }
+ .shop-bar .nav-links a:hover { color: var(--gold); }
+
+ .container {
+ max-width: 560px; width: 100%;
+ background: var(--card); border-radius: 24px;
+ padding: 36px 28px; border: 1px solid var(--border);
+ box-shadow: 0 4px 32px rgba(0,0,0,.3); position:relative; overflow:hidden;
+ }
+ .container::before {
+ content:''; position:absolute; top:0; left:0; right:0; height:3px;
+ background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent));
+ }
+
+ .version-select { text-align: center; }
+ .intro-badge { display:inline-block; font-size:10px; letter-spacing:3px; color:var(--accent); border:1px solid var(--accent); border-radius:20px; padding:4px 14px; margin-bottom:12px; }
+ .version-select h1 { font-size: 24px; margin-bottom: 6px; }
+ .version-select .sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+ .version-cards { display: flex; gap: 12px; }
+ .ver-card {
+ flex:1; border: 2px solid var(--border); border-radius: 16px;
+ padding: 24px 16px; cursor: pointer; transition: all .2s;
+ text-align: center; background: transparent; font-family: inherit; color:inherit;
+ }
+ .ver-card:hover { border-color: var(--accent); background: rgba(232,125,62,.06); }
+ .ver-card .icon { font-size: 36px; margin-bottom: 10px; }
+ .ver-card .title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+ .ver-card .info { font-size: 12px; color: var(--muted); }
+
+ .progress-wrap { margin-bottom: 28px; }
+ .progress-bar { height: 6px; background: var(--border); border-radius: 3px; }
+ .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+ .progress-text { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: right; }
+ .q-num { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing:1px; margin-bottom: 6px; }
+ .q-text { font-size: 20px; font-weight: 600; margin-bottom: 24px; line-height: 1.4; }
+ .options { display: flex; flex-direction: column; gap: 10px; }
+ .opt-btn {
+ background: transparent; border: 2px solid var(--border); border-radius: 14px;
+ padding: 16px 18px; font-size: 15px; color: var(--text); cursor: pointer;
+ transition: all .15s; text-align: left; font-family: inherit;
+ display: flex; align-items: center; gap: 12px;
+ }
+ .opt-btn:hover { border-color: var(--accent); background: rgba(232,125,62,.08); }
+ .opt-letter {
+ width: 30px; height: 30px; border-radius: 8px;
+ background: rgba(255,255,255,.04); display: flex; align-items: center; justify-content: center;
+ font-size: 13px; font-weight: 700; color: var(--muted); flex-shrink: 0;
+ }
+ .opt-btn:hover .opt-letter { background: var(--accent); color: #fff; }
+
+ .loading-wrap { text-align: center; padding: 40px 0; }
+ .loading-animal { font-size: 64px; animation: bounce .6s infinite alternate; margin-bottom: 16px; display: inline-block; }
+ @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+ .loading-text { font-size: 14px; color: var(--muted); }
+
+ .result { text-align: center; }
+ .result-emoji { font-size: 80px; margin-bottom: 6px; animation: popIn .5s ease, flicker 3s infinite; }
+ @keyframes popIn { 0% { transform: scale(0); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+ .result-name { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+ .result-tagline { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+ .result-desc {
+ text-align: left; background: rgba(255,255,255,.02); border-radius: 14px;
+ padding: 20px; font-size: 14px; line-height: 1.8; border: 1px solid var(--border);
+ }
+ .result-desc strong { color: var(--accent); }
+ .result-meta { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+ .meta-badge { font-size: 12px; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,.03); color: var(--muted); border:1px solid var(--border); }
+ .reveal-zone { margin-top: 24px; padding: 18px; border: 2px dashed var(--border); border-radius: 14px; cursor: pointer; transition: all .3s; font-size: 13px; color: var(--muted); }
+ .reveal-zone:hover { border-color: var(--accent); }
+ .reveal-zone.show { border-style: solid; border-color: var(--accent); cursor: default; }
+
+ .btn { font-family: inherit; border: none; border-radius: 14px; padding: 14px 28px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; width: 100%; }
+ .btn-main { background: var(--accent); color: #fff; margin-top: 16px; }
+ .btn-main:hover { background: #d4722f; }
+ .btn-ghost { background: transparent; border: 2px solid var(--border); color: var(--text); margin-top: 12px; }
+ .btn-ghost:hover { border-color: var(--accent); }
+ .home-link { display: block; text-align: center; margin-top: 16px; font-size: 12px; color: var(--muted); text-decoration: none; }
+ .home-link:hover { color: var(--gold); }
+ .notice { font-size: 11px; color: var(--muted); text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+ @media (max-width:420px) { .container { padding: 24px 18px; } .version-cards { flex-direction: column; } }
+
+ /* 恐怖版特效 */
+ @keyframes flicker {
+ 0% { opacity:1; } 5% { opacity:0.7; } 10% { opacity:1; } 50% { opacity:0.85; } 55% { opacity:1; } 100% { opacity:1; }
+ }
+ @keyframes glitch {
+ 0% { transform:translate(0); } 20% { transform:translate(-3px,2px); } 40% { transform:translate(3px,-2px); } 60% { transform:translate(-2px,1px); } 80% { transform:translate(0); } 100% { transform:translate(0); }
+ }
+ .result-name:hover { animation: glitch .2s infinite; }
+</style>
+</head>
+<body>
+
+<nav class="shop-bar">
+ <a href="index.html" class="brand">霧 雨 魔 法 店</a>
+ <div class="nav-links">
+ <a href="quiz-animal.html">灵魂动物</a>
+ <a href="恐怖版-灵魂动物测试（蛆鬼）.html" style="color:var(--accent);">神秘复苏</a>
+ <a href="quiz-internet.html">抽象鉴定</a>
+ <a href="quiz-touhou.html">东方人物</a>
+ <a href="quiz-food.html">今天吃啥</a>
+ </div>
+</nav>
+
+<div class="container" id="app"></div>
+<script>
+const quickQs = [
+ { q:'深夜你独自走在小巷，身后突然传来脚步声，但回头空无一人。你？', opts:['加快脚步离开', '停下来仔细听', '假装没听到继续走', '回头大喊：谁！'] },
+ { q:'你在老宅发现一面布满灰尘的镜子，镜中倒影的嘴角在上扬——但你并没有笑。你？', opts:['一把砸碎镜子', '凑近仔细看', '用布盖上离开', '对着镜子笑回去'] },
+ { q:'你捡到一件灵异物品，它开始慢慢侵蚀你的手臂。你？', opts:['马上扔掉', '尝试驾驭它', '用黄金封住', '砍掉被侵蚀的手臂'] },
+ { q:'废弃医院的走廊尽头有一扇门，门缝下透出诡异的红光。你？', opts:['立刻转身跑', '慢慢推开门', '贴门缝听动静', '用符纸封住门缝'] },
+ { q:'听说附近出现了一起灵异事件，你的第一反应是？', opts:['离得越远越好', '去调查看看', '找官方驭鬼者报告', '怀疑是谣言'] },
+ { q:'你能感觉到黑暗中有什么东西在注视你，但你什么都看不见。你？', opts:['打开所有灯', '闭眼假装睡觉', '盯着黑暗对峙', '念一段不知道有没有用的咒语'] }
+];
+const proQs = [
+ ...quickQs,
+ { q:'你面前有三条路，左边弥漫腐臭味，中间一切正常，右边传来低语声。你选？', opts:['左边——味道往往比声音安全', '中间——正常才是最可疑的', '右边——低语至少是活的', '原地不动——等天亮'] },
+ { q:'你发现自己做了一个"梦中梦"，已经醒来三次了，但还在梦里。你？', opts:['掐自己直到流血', '顺着梦的漏洞跳下去', '找人验证是否在梦中', '算了，在梦里也挺好'] },
+ { q:'同事故去了三天，但他的工位还在深夜传出键盘敲击声。你？', opts:['辞职搬家', '夜里回公司看看', '报告给灵异管理部门', '帮他完成未提交的代码'] },
+ { q:'你收到一封没有署名的信，上面写着你的准确死亡时间。你？', opts:['烧掉信当没发生过', '研究写信的来源', '在死期那天做好准备', '疯狂享受剩下的时间'] },
+ { q:'一位驭鬼者告诉你，你体内有一只未苏醒的鬼。你？', opts:['想办法把它逼出来', '学习压制和驾驭它', '不敢相信——我正常得很', '问他：这只鬼有多强'] },
+ { q:'地下室里有一口棺材，棺材盖在轻微颤动。你？', opts:['用重物压住棺材盖', '打开看看里面是什么', '浇上汽油一把火烧了', '退出地下室封死门'] },
+ { q:'你在镜子里看到身后站着一个穿红衣服的女人，但你是一个人回家的。你？', opts:['不敢回头，慢慢退出去', '猛然回头——什么都没有', '问镜子里的她是谁', '闭上眼睛数到十再睁开'] },
+ { q:'一只鬼正在向你靠近，你手里只有一根还在燃烧的蜡烛。你？', opts:['用烛火对准它', '吹灭蜡烛藏在黑暗里', '把蜡烛扔向它然后跑', '用蜡油在地上画个圈'] },
+ { q:'你获得了"鬼眼"的能力，能看到普通人看不到的灵异。你？', opts:['从此不敢闭眼', '用它来赚钱', '找组织接受训练', '想办法挖掉这只鬼眼'] },
+ { q:'你的影子在某个瞬间脱离了你的身体，自己动了一下。你？', opts:['踩住影子不让它跑', '假装没看见', '问影子你想去哪', '拍下来发网上问问'] }
+];
+
+let mode = null, questions = [], idx = -1, answers = [];
+
+function render() {
+ const a = document.getElementById('app');
+ if (mode === null) {
+ a.innerHTML = `
+ <div class="version-select">
+ <div class="intro-badge" style="color:#6a9a4a;border-color:#6a9a4a;">⚠️ 恐怖版</div>
+ <h1>🪱 神秘复苏 · 鬼物匹配测试</h1>
+ <p class="sub">回答下列问题，系统将分析你的灵魂频率，匹配你在神秘复苏世界中对应的鬼物。</p>
+ <div class="version-cards">
+ <button class="ver-card" onclick="pick('quick')"><div class="icon">⚡</div><div class="title">快速版</div><div class="info">${quickQs.length} 道题 · 快速看到你的结局</div></button>
+ <button class="ver-card" onclick="pick('pro')"><div class="icon">🔬</div><div class="title">专业版</div><div class="info">${proQs.length} 道题 · 更深入地了解你的恐惧</div></button>
+ </div>
+ <p class="notice" style="color:#5a4a3a;">你还有机会离开。趁还来得及。</p>
+ </div>`;
+ } else if (idx < questions.length) {
+ const q = questions[idx]; const pct = Math.round((idx/questions.length)*100);
+ a.innerHTML = `
+ <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="progress-text">${idx+1} / ${questions.length}</div></div>
+ <div class="q-num">第 ${idx+1} 题</div><div class="q-text">${q.q}</div>
+ <div class="options">${q.opts.map((o,i)=>`<button class="opt-btn" onclick="answer(${i})"><span class="opt-letter">${'ABCDEFGH'[i]}</span>${o}</button>`).join('')}</div>`;
+ } else { showLoading(); }
+}
+
+function pick(m) { mode = m; questions = m === 'quick' ? quickQs : proQs; idx = 0; answers = []; render(); }
+function answer(i) { answers.push(i); idx++; render(); }
+
+async function showLoading() {
+ const a = document.getElementById('app');
+ const animals = ['🙂','😶','🫥','😰','😨','😱','👻','☠️'];
+ a.innerHTML = '<div class="loading-wrap"><div class="loading-animal" id="lanim">🙂</div><p class="loading-text">正在深入你的潜意识…</p></div>';
+ const lanim = document.getElementById('lanim');
+ const creepyMsgs = ['扫描记忆…','提取恐惧…','定位灵魂坐标…','触发鬼域…','警告：检测到异常…','鬼正在靠近…','你已经逃不掉了…'];
+ const msgEl = document.querySelector('.loading-text');
+ for (let i = 0; i < 12; i++) { 
+   lanim.textContent = animals[i%animals.length]; 
+   if (i < creepyMsgs.length && msgEl) msgEl.textContent = creepyMsgs[i];
+   await sleep(200+Math.random()*300); 
+ }
+ await sleep(500); showResult();
+}
+
+function showResult() {
+ const a = document.getElementById('app');
+ const traits = ['C级鬼物','规则：生理排斥','鬼域：气味攻击','伤害：0','嘲讽值：MAX','建议：别理它'];
+ a.innerHTML = `
+ <div class="result">
+ <div class="result-emoji" style="filter:grayscale(1) contrast(1.3);">🪱</div>
+ <div class="result-name" style="color:#6a9a4a;">蛆鬼</div>
+ <div class="result-tagline" style="color:#8a7e6a;">Ghost · 神秘复苏认证 · 纯恶心人特化型</div>
+ <div class="result-desc" style="border-color:#5a4a3a;">
+ <p style="color:var(--muted);font-size:12px;letter-spacing:2px;">▎神秘复苏档案 #C-074（重新评级版）</p>
+ <p style="margin-top:10px;"><strong>项目名称：</strong>蛆鬼（Maggot Ghost · 绰号：行走的隔夜饭）</p>
+ <p style="margin-top:6px;"><strong>恐怖等级：</strong><span style="color:#b89a7a;">C 级</span> — 原评定为 S 级，后经三次实测后下调至 C 级。原因见下文。</p>
+ <p style="margin-top:6px;"><strong>外观描述：</strong>蛆鬼最初呈现为惨白色、肥胖蠕虫状幼体，体长约 8-15cm，表面覆盖黏腻的腐败液体。随着复苏阶段推进，虫体会聚集融合，形成人形轮廓——一个由上千条蛆虫拼凑而成的<strong>人形躯壳</strong>，眼眶空洞，口中不断涌出白色虫群。视觉冲击力极强，初次接触的驭鬼者呕吐率高达 87%。</p>
+ <p style="margin-top:10px;"><strong>规则与行为模式：</strong></p>
+ <p style="margin-top:4px;">• <strong>生理排斥规则：</strong>蛆鬼周围 5 米内的活物会产生强烈的生理不适——具体表现为恶心、反胃、皮肤发麻、食欲全无。但仅此而已。不会造成任何器质性损伤。实测表明，蛆鬼无法杀死一只蟑螂——它曾经尝试过，蟑螂跑了，它追不上。</p>
+ <p>• <strong>复苏规则：</strong>每 72 小时经历一次"蜕皮"，每蜕皮一次体型增大 30%……但这并没有让事情变得更可怕，只是让它的体表面积更大、能恶心到的人更多了。第七次蜕皮后它确实进化出了语言能力，但它学会的第一句话是："你吃过午饭了吗？"</p>
+ <p>• <strong>鬼域：</strong>"腐败领域"——名字很吓人，实际效果相当于把一整条臭豆腐街的气味浓缩在一个房间里。在领域内待久了确实会吐，但吐完就没事了。领域无法困住任何人，因为受害者通常会边吐边跑，而蛆鬼追不上。</p>
+ <p style="margin-top:10px;"><strong>驱鬼方法：</strong></p>
+ <p style="margin-top:4px;">不需要。蛆鬼是目前唯一一种被受害者追着跑的鬼。多名驭鬼者报告称，蛆鬼在试图吓人时反而被路人用扫帚赶出了小区。已知有效威慑方式包括：<strong>杀虫剂、拖鞋、'再过来我就踩你了'等言语警告</strong>。某次测试中，蛆鬼被一位大妈用晾衣杆追了三条街。事后采访大妈："我以为是谁家下水道堵了。"</p>
+ <p style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:var(--muted);">灵魂匹配说明：你的灵魂与蛆鬼的共鸣率达到 94%。这意味着你大概率也是一个——在真正的恐怖面前毫无杀伤力，但能把场面搞得非常尴尬的人。</p>
+ </div>
+ <div class="result-meta">${traits.map(t=>`<span class="meta-badge" style="border-color:#5a4a3a;color:#b89a7a;">${t}</span>`).join('')}</div>
+ <div class="reveal-zone" id="reveal" onclick="doReveal()">🔍 点击查看鬼的真相</div>
+ <button class="btn btn-main" onclick="shareIt()">📋 复制结果发给朋友（让他也感受一下）</button>
+ <button class="btn btn-ghost" onclick="restart()">🔄 再测一次（咚咚咚......）</button>
+ <a href="index.html" class="home-link" style="color:#5a4a3a;">← 返回魔法店</a>
+ <p class="notice" style="color:#5a4a3a;">本测试仅供娱乐。如果不小心匹配到了蛆鬼，请放心，它比你更害怕。</p>
+ </div>`;
+}
+
+function doReveal() {
+ const el = document.getElementById('reveal'); if (el.classList.contains('show')) return; el.classList.add('show');
+ el.innerHTML = '<p style="font-size:13px;line-height:1.8;">😏 <strong>真相？哪有什么真相。</strong><br><br>其实这个测试不管你怎么选，<br>结果一直都是蛆鬼。<br><br>快/专业两个版本的区别只是题的数量，<br>结果一模一样。<br><br>蛆鬼本人对此表示很委屈。<br>它说它其实想当个猛鬼来着，<br>但每次试图吓人都被当成下水道堵塞，<br>久而久之也就接受了这个设定。<br><br>现在把这个链接发给你朋友，<br>看他们要测试多少次才会发现——<br>以及，他们会不会也匹配到蛆鬼。<br><span style="font-size:11px;color:var(--muted);">（有人测了八次，八次都是蛆鬼。他后来成为了蛆鬼的首批驭鬼者志愿者。现在他每天的工作内容是陪蛆鬼聊天，防止它抑郁。）</span></p>';
+}
+function shareIt() {
+ const text = '我测出来灵魂动物是蛆鬼 🪱 A 级鬼物，神秘复苏档案 A-074。你也来测测你的灵魂归属：' + window.location.href;
+ if (navigator.clipboard) { navigator.clipboard.writeText(text).then(()=>alert('已复制。今晚别关灯。')); }
+ else { prompt('复制这段文字发给朋友：', text); }
+}
+function restart() { mode = null; idx = -1; answers = []; render(); }
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+render();
+</script>
+</body>
+</html>
